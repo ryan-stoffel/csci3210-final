@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Shelf: track what you read, how far you are, and what you thought of it." />
+    <title>Shelf · Reading tracker</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div id="loading-bar" class="loading-bar" hidden></div>
+
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <a class="logo" href="#/library" aria-label="Shelf home">
+          <img src="/favicon.svg" alt="" width="28" height="28" />
+          <span>Shelf</span>
+        </a>
+        <nav id="nav" class="nav" aria-label="Main" hidden>
+          <a href="#/library" data-route="library">Library</a>
+          <a href="#/stats" data-route="stats">Stats</a>
+          <a href="#/profile" data-route="profile">Profile</a>
+          <a href="#/admin" data-route="admin" id="admin-link" hidden>Admin</a>
+        </nav>
+        <div id="user-menu" class="user-menu" hidden>
+          <span id="user-chip" class="user-chip"></span>
+          <button id="logout-btn" class="btn btn-ghost" type="button">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="container" tabindex="-1">
+      <p id="boot" class="boot" role="status">Loading Shelf…</p>
+
+      <!-- Features 1 and 2: sign in and registration -->
+      <section id="view-auth" class="view auth" aria-labelledby="auth-heading" hidden>
+        <div class="auth-intro">
+          <h1 id="auth-heading">Keep track of every book you read.</h1>
+          <p>Log your progress, rate what you finish, and watch your yearly goal fill up.</p>
+        </div>
+        <div class="card auth-card">
+          <div class="tabs" role="tablist" aria-label="Account">
+            <button type="button" role="tab" id="tab-login" aria-selected="true" aria-controls="auth-form" data-mode="login">Sign in</button>
+            <button type="button" role="tab" id="tab-register" aria-selected="false" aria-controls="auth-form" data-mode="register">Create account</button>
+          </div>
+          <form id="auth-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+            <div class="field">
+              <label for="auth-username">Username</label>
+              <input id="auth-username" name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" />
+            </div>
+            <div class="field">
+              <label for="auth-password">Password</label>
+              <input id="auth-password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" aria-describedby="password-hint" />
+              <p id="password-hint" class="hint" hidden>At least 8 characters with a letter and a number.</p>
+            </div>
+            <p id="auth-error" class="form-error" role="alert"></p>
+            <button id="auth-submit" class="btn btn-primary btn-block" type="submit">Sign in</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Features 7, 8, 10, 11, 12, 13: library -->
+      <section id="view-library" class="view" aria-labelledby="library-heading" hidden>
+        <div class="view-head">
+          <div>
+            <h1 id="library-heading" tabindex="-1">Your library</h1>
+            <p id="library-count" class="muted" aria-live="polite"></p>
+          </div>
+          <button id="add-book-btn" class="btn btn-primary" type="button">+ Add book</button>
+        </div>
+        <form id="filters" class="filters card" role="search" aria-label="Search and filter books">
+          <div class="field">
+            <label for="filter-q">Search</label>
+            <input id="filter-q" name="q" type="search" placeholder="Title or author" maxlength="100" />
+          </div>
+          <div class="field">
+            <label for="filter-status">Status</label>
+            <select id="filter-status" name="status">
+              <option value="">All</option>
+              <option value="want">Want to read</option>
+              <option value="reading">Reading</option>
+              <option value="finished">Finished</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-genre">Genre</label>
+            <select id="filter-genre" name="genre" data-genres>
+              <option value="">All</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="filter-sort">Sort by</label>
+            <select id="filter-sort" name="sort">
+              <option value="recent">Recently added</option>
+              <option value="title">Title</option>
+              <option value="author">Author</option>
+              <option value="rating">Rating</option>
+              <option value="progress">Progress</option>
+            </select>
+          </div>
+        </form>
+        <div id="book-list" class="book-grid"></div>
+      </section>
+
+      <!-- Feature 14: stats -->
+      <section id="view-stats" class="view" aria-labelledby="stats-heading" hidden>
+        <div class="view-head">
+          <h1 id="stats-heading" tabindex="-1">Reading stats</h1>
+        </div>
+        <div id="stats-body"></div>
+      </section>
+
+      <!-- Features 5 and 6: profile and password -->
+      <section id="view-profile" class="view" aria-labelledby="profile-heading" hidden>
+        <div class="view-head">
+          <h1 id="profile-heading" tabindex="-1">Profile</h1>
+        </div>
+        <div class="two-col">
+          <form id="profile-form" class="card" novalidate>
+            <h2>About you</h2>
+            <p class="muted">Signed in as <strong id="profile-username"></strong> · <span id="profile-role"></span></p>
+            <div class="field">
+              <label for="profile-display">Display name</label>
+              <input id="profile-display" name="display_name" required maxlength="50" />
+            </div>
+            <div class="field">
+              <label for="profile-bio">Bio <span class="counter" data-counter-for="profile-bio"></span></label>
+              <textarea id="profile-bio" name="bio" rows="4" maxlength="300" placeholder="What do you like to read?"></textarea>
+            </div>
+            <div class="field">
+              <label for="profile-goal">Books to finish this year</label>
+              <input id="profile-goal" name="yearly_goal" type="number" min="1" max="365" required inputmode="numeric" />
+            </div>
+            <p class="form-error" role="alert"></p>
+            <button class="btn btn-primary" type="submit">Save profile</button>
+          </form>
+          <form id="password-form" class="card" novalidate>
+            <h2>Change password</h2>
+            <p class="muted">Other devices will be signed out.</p>
+            <input type="text" name="username" autocomplete="username" hidden />
+            <div class="field">
+              <label for="pw-current">Current password</label>
+              <input id="pw-current" name="current_password" type="password" autocomplete="current-password" required />
+            </div>
+            <div class="field">
+              <label for="pw-new">New password</label>
+              <input id="pw-new" name="new_password" type="password" autocomplete="new-password" required minlength="8" aria-describedby="pw-hint" />
+              <p id="pw-hint" class="hint">At least 8 characters with a letter and a number.</p>
+            </div>
+            <p class="form-error" role="alert"></p>
+            <button class="btn btn-primary" type="submit">Update password</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Features 4 and 15: admin only -->
+      <section id="view-admin" class="view" aria-labelledby="admin-heading" hidden>
+        <div class="view-head">
+          <div>
+            <h1 id="admin-heading" tabindex="-1">User management</h1>
+            <p class="muted">Promote, demote, or remove accounts. Removing a user deletes their books.</p>
+          </div>
+        </div>
+        <div class="card table-card">
+          <table>
+            <caption class="sr-only">All users</caption>
+            <thead>
+              <tr><th scope="col">User</th><th scope="col">Role</th><th scope="col">Books</th><th scope="col">Joined</th><th scope="col"><span class="sr-only">Actions</span></th></tr>
+            </thead>
+            <tbody id="admin-users"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Add and edit book (features 7, 9, 11, 12) -->
+    <dialog id="book-dialog" aria-labelledby="book-dialog-title">
+      <form id="book-form" method="dialog" novalidate>
+        <h2 id="book-dialog-title">Add a book</h2>
+        <div class="field">
+          <label for="book-title">Title</label>
+          <input id="book-title" name="title" required maxlength="200" />
+        </div>
+        <div class="field">
+          <label for="book-author">Author</label>
+          <input id="book-author" name="author" required maxlength="120" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="book-genre">Genre</label>
+            <select id="book-genre" name="genre" data-genres required><option value="">Choose a genre</option></select>
+          </div>
+          <div class="field">
+            <label for="book-pages">Pages</label>
+            <input id="book-pages" name="pages" type="number" min="1" max="20000" required inputmode="numeric" />
+          </div>
+          <div class="field">
+            <label for="book-status">Status</label>
+            <select id="book-status" name="status">
+              <option value="want">Want to read</option>
+              <option value="reading">Reading</option>
+              <option value="finished">Finished</option>
+            </select>
+          </div>
+          <div class="field" id="current-page-field">
+            <label for="book-current">Current page</label>
+            <input id="book-current" name="current_page" type="number" min="0" inputmode="numeric" />
+          </div>
+        </div>
+        <fieldset class="rating-field" id="rating-field">
+          <legend>Your rating</legend>
+          <div class="stars-input">
+            <input type="radio" name="rating" id="rate-0" value="" checked /><label for="rate-0" class="no-rating">None</label>
+            <input type="radio" name="rating" id="rate-1" value="1" /><label for="rate-1" aria-label="1 star">★</label>
+            <input type="radio" name="rating" id="rate-2" value="2" /><label for="rate-2" aria-label="2 stars">★</label>
+            <input type="radio" name="rating" id="rate-3" value="3" /><label for="rate-3" aria-label="3 stars">★</label>
+            <input type="radio" name="rating" id="rate-4" value="4" /><label for="rate-4" aria-label="4 stars">★</label>
+            <input type="radio" name="rating" id="rate-5" value="5" /><label for="rate-5" aria-label="5 stars">★</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="book-review">Review or notes <span class="counter" data-counter-for="book-review"></span></label>
+          <textarea id="book-review" name="review" rows="3" maxlength="2000"></textarea>
+        </div>
+        <p class="form-error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+          <button class="btn btn-primary" type="submit" id="book-submit">Add book</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Confirmation for deletes (features 10 and 15) -->
+    <dialog id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+      <form method="dialog">
+        <h2 id="confirm-title">Are you sure?</h2>
+        <p id="confirm-text"></p>
+        <div class="dialog-actions">
+          <button class="btn btn-ghost" value="cancel" autofocus>Cancel</button>
+          <button class="btn btn-danger" value="confirm" id="confirm-ok">Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+  </body>
+</html>
